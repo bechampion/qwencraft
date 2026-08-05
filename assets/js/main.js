@@ -4,18 +4,21 @@
 let scene, camera, renderer;
 let blocks = [];
 let player = {
-    position: { x: 0, y: 0, z: 0 },
+    position: { x: 0, y: 10, z: 0 },
     rotation: { x: 0, y: 0 },
     velocity: { x: 0, y: 0, z: 0 },
-    onGround: false
+    onGround: false,
+    health: 20
 };
 
-// Block types
+// Block types with better textures
 const BLOCK_TYPES = {
     AIR: 0,
     DIRT: 1,
     STONE: 2,
-    WOOD: 3
+    WOOD: 3,
+    LEAVES: 4,
+    WATER: 5
 };
 
 // Initialize the game
@@ -32,6 +35,7 @@ function init() {
     renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('game-canvas'), antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     
     // Add lighting
     const ambientLight = new THREE.AmbientLight(0x606060);
@@ -43,6 +47,19 @@ function init() {
     directionalLight.shadow.mapSize.width = 2048;
     directionalLight.shadow.mapSize.height = 2048;
     scene.add(directionalLight);
+    
+    // Create water
+    const waterGeometry = new THREE.PlaneGeometry(100, 100);
+    const waterMaterial = new THREE.MeshBasicMaterial({ 
+        color: 0x0000ff,
+        transparent: true,
+        opacity: 0.5,
+        side: THREE.DoubleSide
+    });
+    const water = new THREE.Mesh(waterGeometry, waterMaterial);
+    water.position.y = -0.5;
+    water.rotation.x = Math.PI / 2;
+    scene.add(water);
     
     // Create world
     createWorld();
@@ -56,22 +73,36 @@ function init() {
 
 // Create initial world
 function createWorld() {
-    // Create ground
-    for (let x = -10; x < 10; x++) {
-        for (let z = -10; z < 10; z++) {
+    // Create ground layer
+    for (let x = -15; x < 15; x++) {
+        for (let z = -15; z < 15; z++) {
             if (Math.random() > 0.7) {
                 createBlock(x, 0, z, BLOCK_TYPES.DIRT);
             } else {
                 createBlock(x, 0, z, BLOCK_TYPES.STONE);
             }
+            
+            // Add some height variation
+            if (Math.random() > 0.95) {
+                createBlock(x, 1, z, BLOCK_TYPES.DIRT);
+            }
         }
     }
     
     // Add some trees
-    for (let i = 0; i < 5; i++) {
-        const x = Math.floor(Math.random() * 16) - 8;
-        const z = Math.floor(Math.random() * 16) - 8;
+    for (let i = 0; i < 8; i++) {
+        const x = Math.floor(Math.random() * 24) - 12;
+        const z = Math.floor(Math.random() * 24) - 12;
         createTree(x, 0, z);
+    }
+    
+    // Add some ores
+    for (let i = 0; i < 20; i++) {
+        const x = Math.floor(Math.random() * 30) - 15;
+        const z = Math.floor(Math.random() * 30) - 15;
+        if (Math.random() > 0.9) {
+            createBlock(x, 0, z, BLOCK_TYPES.STONE);
+        }
     }
 }
 
@@ -79,8 +110,8 @@ function createWorld() {
 function createBlock(x, y, z, type) {
     const geometry = new THREE.BoxGeometry(1, 1, 1);
     
-    // Set different colors for different block types
-    let color;
+    // Set different colors/properties for different block types
+    let color, material;
     switch (type) {
         case BLOCK_TYPES.DIRT:
             color = 0x8B4513; // Brown
@@ -91,16 +122,50 @@ function createBlock(x, y, z, type) {
         case BLOCK_TYPES.WOOD:
             color = 0x8B4513; // Brown
             break;
+        case BLOCK_TYPES.LEAVES:
+            color = 0x228B22; // Green
+            break;
+        case BLOCK_TYPES.WATER:
+            color = 0x1E90FF; // Blue
+            break;
         default:
             color = 0xffffff; // White (for air)
     }
     
-    const material = new THREE.MeshLambertMaterial({ color: color });
+    // For better visual representation, we'll use different materials
+    if (type === BLOCK_TYPES.STONE) {
+        material = new THREE.MeshLambertMaterial({ 
+            color: color,
+            wireframe: false
+        });
+    } else if (type === BLOCK_TYPES.DIRT) {
+        material = new THREE.MeshLambertMaterial({ 
+            color: color,
+            wireframe: false
+        });
+    } else if (type === BLOCK_TYPES.WOOD) {
+        material = new THREE.MeshLambertMaterial({ 
+            color: color,
+            wireframe: false
+        });
+    } else if (type === BLOCK_TYPES.LEAVES) {
+        material = new THREE.MeshLambertMaterial({ 
+            color: color,
+            wireframe: false
+        });
+    } else {
+        material = new THREE.MeshLambertMaterial({ 
+            color: color,
+            wireframe: false
+        });
+    }
+    
     const block = new THREE.Mesh(geometry, material);
     
     block.position.set(x, y, z);
     block.castShadow = true;
     block.receiveShadow = true;
+    block.userData = { type: type };
     
     scene.add(block);
     
@@ -119,18 +184,30 @@ function createBlock(x, y, z, type) {
 // Create a simple tree
 function createTree(x, y, z) {
     // Trunk
-    createBlock(x, y + 1, z, BLOCK_TYPES.WOOD);
-    
-    // Leaves
-    for (let i = -2; i <= 2; i++) {
-        for (let j = -2; j <= 2; j++) {
-            for (let k = -2; k <= 2; k++) {
-                if (Math.sqrt(i*i + j*j + k*k) < 2.5) {
-                    createBlock(x + i, y + 2 + j, z + k, BLOCK_TYPES.DIRT);
-                }
-            }
+    for (let i = 0; i < 4; i++) {
+        if (i < 2) {
+            createBlock(x, i, z, BLOCK_TYPES.WOOD);
+        } else {
+            createBlock(x, i, z, BLOCK_TYPES.DIRT);
         }
     }
+    
+    // Leaves (sphere)
+    const leafGeometry = new THREE.SphereGeometry(2, 8, 8);
+    const leafMaterial = new THREE.MeshLambertMaterial({ color: 0x228B22 });
+    const leaves = new THREE.Mesh(leafGeometry, leafMaterial);
+    leaves.position.set(x, 4, z);
+    leaves.castShadow = true;
+    scene.add(leaves);
+    
+    // Store leaves reference
+    blocks.push({
+        mesh: leaves,
+        x: x,
+        y: 4,
+        z: z,
+        type: BLOCK_TYPES.LEAVES
+    });
 }
 
 // Set up event listeners
@@ -147,6 +224,13 @@ function setupEventListeners() {
     // Keyboard controls
     document.addEventListener('keydown', onKeyDown, false);
     document.addEventListener('keyup', onKeyUp, false);
+    
+    // Pointer lock for mouse look
+    document.getElementById('game-canvas').addEventListener('click', function() {
+        if (!document.pointerLockElement) {
+            this.requestPointerLock();
+        }
+    });
 }
 
 // Handle window resize
@@ -171,11 +255,7 @@ function onMouseMove(event) {
 // Handle mouse click
 function onMouseClick() {
     if (document.pointerLockElement === document.getElementById('game-canvas')) {
-        // In a real implementation, we would raycast to find block interaction
         console.log("Block interaction would occur here in a full implementation");
-    } else {
-        // Request pointer lock on initial click
-        document.getElementById('game-canvas').requestPointerLock();
     }
 }
 
@@ -258,6 +338,9 @@ function updateCamera() {
     
     // Apply rotation (horizontal)
     camera.rotation.y = player.rotation.y;
+    
+    // Apply vertical rotation
+    camera.rotation.x = player.rotation.x;
 }
 
 // Start the game when page loads
