@@ -32,52 +32,62 @@ let enemySpawnTimer = 0;
 
 // Initialize the game
 function init() {
-    // Create scene
-    scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x87CEEB); // Sky blue
-    
-    // Create camera
-    camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-    camera.position.set(0, 10, 0);
-    
-    // Create renderer
-    renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('game-canvas'), antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    
-    // Add lighting
-    const ambientLight = new THREE.AmbientLight(0x606060);
-    scene.add(ambientLight);
-    
-    const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
-    directionalLight.position.set(100, 100, 50);
-    directionalLight.castShadow = true;
-    directionalLight.shadow.mapSize.width = 2048;
-    directionalLight.shadow.mapSize.height = 2048;
-    scene.add(directionalLight);
-    
-    // Create water
-    const waterGeometry = new THREE.PlaneGeometry(100, 100);
-    const waterMaterial = new THREE.MeshBasicMaterial({ 
-        color: 0x0000ff,
-        transparent: true,
-        opacity: 0.5,
-        side: THREE.DoubleSide
-    });
-    const water = new THREE.Mesh(waterGeometry, waterMaterial);
-    water.position.y = -0.5;
-    water.rotation.x = Math.PI / 2;
-    scene.add(water);
-    
-    // Create world
-    createWorld();
-    
-    // Add event listeners
-    setupEventListeners();
-    
-    // Start animation loop
-    animate();
+    try {
+        // Create scene
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x87CEEB); // Sky blue
+        
+        // Create camera
+        camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 10, 0);
+        
+        // Create renderer
+        const canvas = document.getElementById('game-canvas');
+        if (!canvas) {
+            console.error('Canvas element not found!');
+            return;
+        }
+        
+        renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        
+        // Add lighting
+        const ambientLight = new THREE.AmbientLight(0x606060);
+        scene.add(ambientLight);
+        
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
+        directionalLight.position.set(100, 100, 50);
+        directionalLight.castShadow = true;
+        directionalLight.shadow.mapSize.width = 2048;
+        directionalLight.shadow.mapSize.height = 2048;
+        scene.add(directionalLight);
+        
+        // Create water
+        const waterGeometry = new THREE.PlaneGeometry(100, 100);
+        const waterMaterial = new THREE.MeshBasicMaterial({ 
+            color: 0x0000ff,
+            transparent: true,
+            opacity: 0.5,
+            side: THREE.DoubleSide
+        });
+        const water = new THREE.Mesh(waterGeometry, waterMaterial);
+        water.position.y = -0.5;
+        water.rotation.x = Math.PI / 2;
+        scene.add(water);
+        
+        // Create world
+        createWorld();
+        
+        // Add event listeners
+        setupEventListeners();
+        
+        // Start animation loop
+        animate();
+    } catch (error) {
+        console.error('Error in init:', error);
+    }
 }
 
 // Create initial world
