@@ -226,13 +226,11 @@ function createTree(x, y, z) {
 
 // Create an enemy
 function createEnemy(x, y, z, type) {
-    let enemyGeometry, enemyMaterial;
+    const enemyGeometry = new THREE.Group();
     
     switch (type) {
         case ENEMY_TYPES.ZOMBIE:
             // Zombie - simple cylinder with head and body
-            enemyGeometry = new THREE.Group();
-            
             // Body (cylinder)
             const bodyGeometry = new THREE.CylinderGeometry(0.5, 0.5, 1, 16);
             const bodyMaterial = new THREE.MeshLambertMaterial({ 
@@ -272,17 +270,15 @@ function createEnemy(x, y, z, type) {
             
         case ENEMY_TYPES.SKELETON:
             // Skeleton - more detailed with bones
-            enemyGeometry = new THREE.Group();
-            
             // Body (cylinder)
             const bodyGeom = new THREE.CylinderGeometry(0.4, 0.4, 1, 16);
             const bodyMat = new THREE.MeshLambertMaterial({ 
                 color: 0xcccccc,
                 wireframe: false
             });
-            const body = new THREE.Mesh(bodyGeom, bodyMat);
-            body.position.y = 0.5;
-            enemyGeometry.add(body);
+            const skeletonBody = new THREE.Mesh(bodyGeom, bodyMat);
+            skeletonBody.position.y = 0.5;
+            enemyGeometry.add(skeletonBody);
             
             // Head (sphere with bones)
             const headGeom = new THREE.SphereGeometry(0.3, 16, 16);
@@ -330,31 +326,31 @@ function createEnemy(x, y, z, type) {
             
         default:
             // Default simple enemy
-            enemyGeometry = new THREE.CylinderGeometry(0.5, 0.5, 1.5, 16);
-            enemyMaterial = new THREE.MeshLambertMaterial({ 
+            const defaultGeom = new THREE.CylinderGeometry(0.5, 0.5, 1.5, 16);
+            const defaultMaterial = new THREE.MeshLambertMaterial({ 
                 color: 0x444444,
                 wireframe: false
             });
+            const defaultEnemy = new THREE.Mesh(defaultGeom, defaultMaterial);
+            enemyGeometry.add(defaultEnemy);
     }
     
-    const enemy = enemyGeometry;
-    
     // Position enemy (on ground level)
-    enemy.position.set(x, 0.75, z); // 0.75 because height is 1.5 (half on the ground)
-    enemy.castShadow = true;
-    enemy.receiveShadow = true;
-    enemy.userData = { 
+    enemyGeometry.position.set(x, 0.75, z); // 0.75 because height is 1.5 (half on the ground)
+    enemyGeometry.castShadow = true;
+    enemyGeometry.receiveShadow = true;
+    enemyGeometry.userData = { 
         type: type, 
         health: 20,
         speed: 0.03 + Math.random() * 0.02,
         lastAttack: 0
     };
     
-    scene.add(enemy);
+    scene.add(enemyGeometry);
     
     // Store enemy reference
     enemies.push({
-        mesh: enemy,
+        mesh: enemyGeometry,
         x: x,
         y: 0.75,
         z: z,
@@ -364,7 +360,7 @@ function createEnemy(x, y, z, type) {
         lastAttack: 0
     });
     
-    return enemy;
+    return enemyGeometry;
 }
 
 // Spawn an enemy at a random location
