@@ -11,6 +11,12 @@ let player = {
     health: 20
 };
 
+// Enemy types
+const ENEMY_TYPES = {
+    ZOMBIE: 1,
+    SKELETON: 2
+};
+
 // Block types with better textures
 const BLOCK_TYPES = {
     AIR: 0,
@@ -20,6 +26,9 @@ const BLOCK_TYPES = {
     LEAVES: 4,
     WATER: 5
 };
+
+let enemies = [];
+let enemySpawnTimer = 0;
 
 // Initialize the game
 function init() {
@@ -103,6 +112,11 @@ function createWorld() {
         if (Math.random() > 0.9) {
             createBlock(x, 0, z, BLOCK_TYPES.STONE);
         }
+    }
+    
+    // Add some initial enemies
+    for (let i = 0; i < 3; i++) {
+        spawnEnemy();
     }
 }
 
@@ -210,6 +224,162 @@ function createTree(x, y, z) {
     });
 }
 
+// Create an enemy
+function createEnemy(x, y, z, type) {
+    let enemyGeometry, enemyMaterial;
+    
+    switch (type) {
+        case ENEMY_TYPES.ZOMBIE:
+            // Zombie - simple cylinder with head and body
+            enemyGeometry = new THREE.Group();
+            
+            // Body (cylinder)
+            const bodyGeometry = new THREE.CylinderGeometry(0.5, 0.5, 1, 16);
+            const bodyMaterial = new THREE.MeshLambertMaterial({ 
+                color: 0x444444,
+                wireframe: false
+            });
+            const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+            body.position.y = 0.75;
+            enemyGeometry.add(body);
+            
+            // Head (sphere)
+            const headGeometry = new THREE.SphereGeometry(0.4, 16, 16);
+            const headMaterial = new THREE.MeshLambertMaterial({ 
+                color: 0x333333,
+                wireframe: false
+            });
+            const head = new THREE.Mesh(headGeometry, headMaterial);
+            head.position.y = 1.5;
+            enemyGeometry.add(head);
+            
+            // Legs (simple cylinders)
+            const leg1 = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.1, 0.1, 0.8, 16),
+                bodyMaterial
+            );
+            leg1.position.set(0.3, 0, 0.2);
+            enemyGeometry.add(leg1);
+            
+            const leg2 = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.1, 0.1, 0.8, 16),
+                bodyMaterial
+            );
+            leg2.position.set(-0.3, 0, 0.2);
+            enemyGeometry.add(leg2);
+            
+            break;
+            
+        case ENEMY_TYPES.SKELETON:
+            // Skeleton - more detailed with bones
+            enemyGeometry = new THREE.Group();
+            
+            // Body (cylinder)
+            const bodyGeom = new THREE.CylinderGeometry(0.4, 0.4, 1, 16);
+            const bodyMat = new THREE.MeshLambertMaterial({ 
+                color: 0xcccccc,
+                wireframe: false
+            });
+            const body = new THREE.Mesh(bodyGeom, bodyMat);
+            body.position.y = 0.5;
+            enemyGeometry.add(body);
+            
+            // Head (sphere with bones)
+            const headGeom = new THREE.SphereGeometry(0.3, 16, 16);
+            const headMat = new THREE.MeshLambertMaterial({ 
+                color: 0xdddddd,
+                wireframe: false
+            });
+            const head = new THREE.Mesh(headGeom, headMat);
+            head.position.y = 1.2;
+            enemyGeometry.add(head);
+            
+            // Arms (simple cylinders)
+            const arm1 = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.1, 0.1, 0.8, 16),
+                bodyMat
+            );
+            arm1.position.set(0.5, 0.5, 0);
+            arm1.rotation.z = Math.PI/3;
+            enemyGeometry.add(arm1);
+            
+            const arm2 = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.1, 0.1, 0.8, 16),
+                bodyMat
+            );
+            arm2.position.set(-0.5, 0.5, 0);
+            arm2.rotation.z = -Math.PI/3;
+            enemyGeometry.add(arm2);
+            
+            // Legs (cylinders)
+            const leg1 = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.15, 0.15, 0.8, 16),
+                bodyMat
+            );
+            leg1.position.set(0.3, 0, 0);
+            enemyGeometry.add(leg1);
+            
+            const leg2 = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.15, 0.15, 0.8, 16),
+                bodyMat
+            );
+            leg2.position.set(-0.3, 0, 0);
+            enemyGeometry.add(leg2);
+            
+            break;
+            
+        default:
+            // Default simple enemy
+            enemyGeometry = new THREE.CylinderGeometry(0.5, 0.5, 1.5, 16);
+            enemyMaterial = new THREE.MeshLambertMaterial({ 
+                color: 0x444444,
+                wireframe: false
+            });
+    }
+    
+    const enemy = enemyGeometry;
+    
+    // Position enemy (on ground level)
+    enemy.position.set(x, 0.75, z); // 0.75 because height is 1.5 (half on the ground)
+    enemy.castShadow = true;
+    enemy.receiveShadow = true;
+    enemy.userData = { 
+        type: type, 
+        health: 20,
+        speed: 0.03 + Math.random() * 0.02,
+        lastAttack: 0
+    };
+    
+    scene.add(enemy);
+    
+    // Store enemy reference
+    enemies.push({
+        mesh: enemy,
+        x: x,
+        y: 0.75,
+        z: z,
+        type: type,
+        health: 20,
+        speed: 0.03 + Math.random() * 0.02,
+        lastAttack: 0
+    });
+    
+    return enemy;
+}
+
+// Spawn an enemy at a random location
+function spawnEnemy() {
+    // Spawn enemies at random locations around the player
+    const angle = Math.random() * Math.PI * 2;
+    const distance = 15 + Math.random() * 10; // 15-25 units from player
+    
+    const x = player.position.x + Math.cos(angle) * distance;
+    const z = player.position.z + Math.sin(angle) * distance;
+    
+    const enemyType = Math.random() > 0.7 ? ENEMY_TYPES.SKELETON : ENEMY_TYPES.ZOMBIE;
+    createEnemy(x, 0.75, z, enemyType);
+}
+
 // Set up event listeners
 function setupEventListeners() {
     // Window resize
@@ -301,6 +471,7 @@ function animate() {
     requestAnimationFrame(animate);
     
     updatePlayer();
+    updateEnemies();
     updateCamera();
     
     // Render scene
@@ -328,6 +499,51 @@ function updatePlayer() {
     
     // Update camera position to match player
     updateCamera();
+}
+
+// Update enemies
+function updateEnemies() {
+    enemySpawnTimer++;
+    
+    // Spawn new enemies occasionally
+    if (enemySpawnTimer > 300) { // Every 5 seconds at 60fps
+        spawnEnemy();
+        enemySpawnTimer = 0;
+    }
+    
+    // Update existing enemies
+    for (let i = enemies.length - 1; i >= 0; i--) {
+        const enemy = enemies[i];
+        
+        // Move towards player
+        const dx = player.position.x - enemy.x;
+        const dz = player.position.z - enemy.z;
+        const distance = Math.sqrt(dx * dx + dz * dz);
+        
+        if (distance > 0.5) {
+            // Normalize and move
+            const speed = enemy.speed;
+            enemy.x += (dx / distance) * speed;
+            enemy.z += (dz / distance) * speed;
+            
+            // Update enemy position in scene
+            enemy.mesh.position.x = enemy.x;
+            enemy.mesh.position.z = enemy.z;
+        } else {
+            // Close enough to attack
+            if (Date.now() - enemy.lastAttack > 1000) { // Attack once per second
+                player.health -= 1;
+                document.getElementById('health-fill').style.width = player.health + '%';
+                document.getElementById('health-text').textContent = 'Health: ' + player.health;
+                enemy.lastAttack = Date.now();
+                
+                if (player.health <= 0) {
+                    alert('Game Over! You were defeated by an enemy.');
+                    location.reload(); // Restart game
+                }
+            }
+        }
+    }
 }
 
 // Update camera position based on player
