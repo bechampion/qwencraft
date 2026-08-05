@@ -125,7 +125,7 @@ function createBlock(x, y, z, type) {
     const geometry = new THREE.BoxGeometry(1, 1, 1);
     
     // Set different colors/properties for different block types
-    let color, material;
+    let color;
     switch (type) {
         case BLOCK_TYPES.DIRT:
             color = 0x8B4513; // Brown
@@ -134,45 +134,16 @@ function createBlock(x, y, z, type) {
             color = 0x808080; // Gray
             break;
         case BLOCK_TYPES.WOOD:
-            color = 0x8B4513; // Brown
-            break;
-        case BLOCK_TYPES.LEAVES:
-            color = 0x228B22; // Green
-            break;
-        case BLOCK_TYPES.WATER:
-            color = 0x1E90FF; // Blue
+            color = 0x8B4513; // Brown (same as dirt, for now)
             break;
         default:
-            color = 0xffffff; // White (for air)
+            color = 0xffffff; // White
     }
     
-    // For better visual representation, we'll use different materials
-    if (type === BLOCK_TYPES.STONE) {
-        material = new THREE.MeshLambertMaterial({ 
-            color: color,
-            wireframe: false
-        });
-    } else if (type === BLOCK_TYPES.DIRT) {
-        material = new THREE.MeshLambertMaterial({ 
-            color: color,
-            wireframe: false
-        });
-    } else if (type === BLOCK_TYPES.WOOD) {
-        material = new THREE.MeshLambertMaterial({ 
-            color: color,
-            wireframe: false
-        });
-    } else if (type === BLOCK_TYPES.LEAVES) {
-        material = new THREE.MeshLambertMaterial({ 
-            color: color,
-            wireframe: false
-        });
-    } else {
-        material = new THREE.MeshLambertMaterial({ 
-            color: color,
-            wireframe: false
-        });
-    }
+    const material = new THREE.MeshLambertMaterial({ 
+        color: color,
+        wireframe: false
+    });
     
     const block = new THREE.Mesh(geometry, material);
     
@@ -226,131 +197,131 @@ function createTree(x, y, z) {
 
 // Create an enemy
 function createEnemy(x, y, z, type) {
-    const enemyGeometry = new THREE.Group();
+    const enemyGroup = new THREE.Group();
     
     switch (type) {
         case ENEMY_TYPES.ZOMBIE:
             // Zombie - simple cylinder with head and body
             // Body (cylinder)
-            const bodyGeometry = new THREE.CylinderGeometry(0.5, 0.5, 1, 16);
-            const bodyMaterial = new THREE.MeshLambertMaterial({ 
+            const zombieBodyGeometry = new THREE.CylinderGeometry(0.5, 0.5, 1, 16);
+            const zombieBodyMaterial = new THREE.MeshLambertMaterial({ 
                 color: 0x444444,
                 wireframe: false
             });
-            const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
-            body.position.y = 0.75;
-            enemyGeometry.add(body);
+            const zombieBody = new THREE.Mesh(zombieBodyGeometry, zombieBodyMaterial);
+            zombieBody.position.y = 0.75;
+            enemyGroup.add(zombieBody);
             
             // Head (sphere)
-            const headGeometry = new THREE.SphereGeometry(0.4, 16, 16);
-            const headMaterial = new THREE.MeshLambertMaterial({ 
+            const zombieHeadGeometry = new THREE.SphereGeometry(0.4, 16, 16);
+            const zombieHeadMaterial = new THREE.MeshLambertMaterial({ 
                 color: 0x333333,
                 wireframe: false
             });
-            const head = new THREE.Mesh(headGeometry, headMaterial);
-            head.position.y = 1.5;
-            enemyGeometry.add(head);
+            const zombieHead = new THREE.Mesh(zombieHeadGeometry, zombieHeadMaterial);
+            zombieHead.position.y = 1.5;
+            enemyGroup.add(zombieHead);
             
             // Legs (simple cylinders)
-            const leg1 = new THREE.Mesh(
+            const zombieLeg1 = new THREE.Mesh(
                 new THREE.CylinderGeometry(0.1, 0.1, 0.8, 16),
-                bodyMaterial
+                zombieBodyMaterial
             );
-            leg1.position.set(0.3, 0, 0.2);
-            enemyGeometry.add(leg1);
+            zombieLeg1.position.set(0.3, 0, 0.2);
+            enemyGroup.add(zombieLeg1);
             
-            const leg2 = new THREE.Mesh(
+            const zombieLeg2 = new THREE.Mesh(
                 new THREE.CylinderGeometry(0.1, 0.1, 0.8, 16),
-                bodyMaterial
+                zombieBodyMaterial
             );
-            leg2.position.set(-0.3, 0, 0.2);
-            enemyGeometry.add(leg2);
+            zombieLeg2.position.set(-0.3, 0, 0.2);
+            enemyGroup.add(zombieLeg2);
             
             break;
             
         case ENEMY_TYPES.SKELETON:
             // Skeleton - more detailed with bones
             // Body (cylinder)
-            const bodyGeom = new THREE.CylinderGeometry(0.4, 0.4, 1, 16);
-            const bodyMat = new THREE.MeshLambertMaterial({ 
+            const skeletonBodyGeometry = new THREE.CylinderGeometry(0.4, 0.4, 1, 16);
+            const skeletonBodyMaterial = new THREE.MeshLambertMaterial({ 
                 color: 0xcccccc,
                 wireframe: false
             });
-            const skeletonBody = new THREE.Mesh(bodyGeom, bodyMat);
+            const skeletonBody = new THREE.Mesh(skeletonBodyGeometry, skeletonBodyMaterial);
             skeletonBody.position.y = 0.5;
-            enemyGeometry.add(skeletonBody);
+            enemyGroup.add(skeletonBody);
             
             // Head (sphere with bones)
-            const headGeom = new THREE.SphereGeometry(0.3, 16, 16);
-            const headMat = new THREE.MeshLambertMaterial({ 
+            const skeletonHeadGeometry = new THREE.SphereGeometry(0.3, 16, 16);
+            const skeletonHeadMaterial = new THREE.MeshLambertMaterial({ 
                 color: 0xdddddd,
                 wireframe: false
             });
-            const head = new THREE.Mesh(headGeom, headMat);
-            head.position.y = 1.2;
-            enemyGeometry.add(head);
+            const skeletonHead = new THREE.Mesh(skeletonHeadGeometry, skeletonHeadMaterial);
+            skeletonHead.position.y = 1.2;
+            enemyGroup.add(skeletonHead);
             
             // Arms (simple cylinders)
-            const arm1 = new THREE.Mesh(
+            const skeletonArm1 = new THREE.Mesh(
                 new THREE.CylinderGeometry(0.1, 0.1, 0.8, 16),
-                bodyMat
+                skeletonBodyMaterial
             );
-            arm1.position.set(0.5, 0.5, 0);
-            arm1.rotation.z = Math.PI/3;
-            enemyGeometry.add(arm1);
+            skeletonArm1.position.set(0.5, 0.5, 0);
+            skeletonArm1.rotation.z = Math.PI/3;
+            enemyGroup.add(skeletonArm1);
             
-            const arm2 = new THREE.Mesh(
+            const skeletonArm2 = new THREE.Mesh(
                 new THREE.CylinderGeometry(0.1, 0.1, 0.8, 16),
-                bodyMat
+                skeletonBodyMaterial
             );
-            arm2.position.set(-0.5, 0.5, 0);
-            arm2.rotation.z = -Math.PI/3;
-            enemyGeometry.add(arm2);
+            skeletonArm2.position.set(-0.5, 0.5, 0);
+            skeletonArm2.rotation.z = -Math.PI/3;
+            enemyGroup.add(skeletonArm2);
             
             // Legs (cylinders)
-            const leg1 = new THREE.Mesh(
+            const skeletonLeg1 = new THREE.Mesh(
                 new THREE.CylinderGeometry(0.15, 0.15, 0.8, 16),
-                bodyMat
+                skeletonBodyMaterial
             );
-            leg1.position.set(0.3, 0, 0);
-            enemyGeometry.add(leg1);
+            skeletonLeg1.position.set(0.3, 0, 0);
+            enemyGroup.add(skeletonLeg1);
             
-            const leg2 = new THREE.Mesh(
+            const skeletonLeg2 = new THREE.Mesh(
                 new THREE.CylinderGeometry(0.15, 0.15, 0.8, 16),
-                bodyMat
+                skeletonBodyMaterial
             );
-            leg2.position.set(-0.3, 0, 0);
-            enemyGeometry.add(leg2);
+            skeletonLeg2.position.set(-0.3, 0, 0);
+            enemyGroup.add(skeletonLeg2);
             
             break;
             
         default:
-            // Default simple enemy
-            const defaultGeom = new THREE.CylinderGeometry(0.5, 0.5, 1.5, 16);
+            // Default simple enemy - just a cylinder for safety
+            const defaultGeometry = new THREE.CylinderGeometry(0.5, 0.5, 1.5, 16);
             const defaultMaterial = new THREE.MeshLambertMaterial({ 
                 color: 0x444444,
                 wireframe: false
             });
-            const defaultEnemy = new THREE.Mesh(defaultGeom, defaultMaterial);
-            enemyGeometry.add(defaultEnemy);
+            const defaultEnemy = new THREE.Mesh(defaultGeometry, defaultMaterial);
+            enemyGroup.add(defaultEnemy);
     }
     
     // Position enemy (on ground level)
-    enemyGeometry.position.set(x, 0.75, z); // 0.75 because height is 1.5 (half on the ground)
-    enemyGeometry.castShadow = true;
-    enemyGeometry.receiveShadow = true;
-    enemyGeometry.userData = { 
+    enemyGroup.position.set(x, 0.75, z);
+    enemyGroup.castShadow = true;
+    enemyGroup.receiveShadow = true;
+    enemyGroup.userData = { 
         type: type, 
         health: 20,
         speed: 0.03 + Math.random() * 0.02,
         lastAttack: 0
     };
     
-    scene.add(enemyGeometry);
+    scene.add(enemyGroup);
     
     // Store enemy reference
     enemies.push({
-        mesh: enemyGeometry,
+        mesh: enemyGroup,
         x: x,
         y: 0.75,
         z: z,
@@ -360,7 +331,7 @@ function createEnemy(x, y, z, type) {
         lastAttack: 0
     });
     
-    return enemyGeometry;
+    return enemyGroup;
 }
 
 // Spawn an enemy at a random location
@@ -374,92 +345,6 @@ function spawnEnemy() {
     
     const enemyType = Math.random() > 0.7 ? ENEMY_TYPES.SKELETON : ENEMY_TYPES.ZOMBIE;
     createEnemy(x, 0.75, z, enemyType);
-}
-
-// Set up event listeners
-function setupEventListeners() {
-    // Window resize
-    window.addEventListener('resize', onWindowResize, false);
-    
-    // Mouse movement for looking around
-    document.addEventListener('mousemove', onMouseMove, false);
-    
-    // Click to break/place blocks
-    document.addEventListener('click', onMouseClick, false);
-    
-    // Keyboard controls
-    document.addEventListener('keydown', onKeyDown, false);
-    document.addEventListener('keyup', onKeyUp, false);
-    
-    // Pointer lock for mouse look
-    document.getElementById('game-canvas').addEventListener('click', function() {
-        if (!document.pointerLockElement) {
-            this.requestPointerLock();
-        }
-    });
-}
-
-// Handle window resize
-function onWindowResize() {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-}
-
-// Handle mouse movement
-function onMouseMove(event) {
-    // Only process if mouse is locked
-    if (document.pointerLockElement === document.getElementById('game-canvas')) {
-        player.rotation.y -= event.movementX * 0.002;
-        player.rotation.x -= event.movementY * 0.002;
-        
-        // Limit vertical rotation to prevent flipping
-        player.rotation.x = Math.max(-Math.PI/2, Math.min(Math.PI/2, player.rotation.x));
-    }
-}
-
-// Handle mouse click
-function onMouseClick() {
-    if (document.pointerLockElement === document.getElementById('game-canvas')) {
-        console.log("Block interaction would occur here in a full implementation");
-    }
-}
-
-// Handle keyboard input
-function onKeyDown(event) {
-    switch (event.key.toLowerCase()) {
-        case 'w':
-            player.velocity.z = -0.2;
-            break;
-        case 's':
-            player.velocity.z = 0.2;
-            break;
-        case 'a':
-            player.velocity.x = -0.2;
-            break;
-        case 'd':
-            player.velocity.x = 0.2;
-            break;
-        case ' ':
-            if (player.onGround) {
-                player.velocity.y = 0.5;
-                player.onGround = false;
-            }
-            break;
-    }
-}
-
-function onKeyUp(event) {
-    switch (event.key.toLowerCase()) {
-        case 'w':
-        case 's':
-            player.velocity.z = 0;
-            break;
-        case 'a':
-        case 'd':
-            player.velocity.x = 0;
-            break;
-    }
 }
 
 // Animation loop
@@ -555,5 +440,73 @@ function updateCamera() {
     camera.rotation.x = player.rotation.x;
 }
 
-// Start the game when page loads
-window.onload = init;
+// Add event listeners for player controls
+function setupEventListeners() {
+    document.addEventListener('keydown', function(event) {
+        switch(event.key) {
+            case 'w':
+            case 'W':
+            case 'ArrowUp':
+                player.velocity.z = -0.2;
+                break;
+            case 's':
+            case 'S':
+            case 'ArrowDown':
+                player.velocity.z = 0.2;
+                break;
+            case 'a':
+            case 'A':
+            case 'ArrowLeft':
+                player.velocity.x = -0.2;
+                break;
+            case 'd':
+            case 'D':
+            case 'ArrowRight':
+                player.velocity.x = 0.2;
+                break;
+            case ' ':
+                if (player.onGround) {
+                    player.velocity.y = 0.5;
+                    player.onGround = false;
+                }
+                break;
+        }
+    });
+    
+    document.addEventListener('keyup', function(event) {
+        switch(event.key) {
+            case 'w':
+            case 'W':
+            case 'ArrowUp':
+                player.velocity.z = 0;
+                break;
+            case 's':
+            case 'S':
+            case 'ArrowDown':
+                player.velocity.z = 0;
+                break;
+            case 'a':
+            case 'A':
+            case 'ArrowLeft':
+                player.velocity.x = 0;
+                break;
+            case 'd':
+            case 'D':
+            case 'ArrowRight':
+                player.velocity.x = 0;
+                break;
+        }
+    });
+    
+    // Mouse look
+    document.addEventListener('mousemove', function(event) {
+        if (document.pointerLockElement === document.getElementById('game-canvas')) {
+            player.rotation.y -= event.movementX * 0.01;
+        }
+    });
+    
+    // Pointer lock for mouse look
+    document.getElementById('game-canvas').addEventListener('click', function() {
+        this.requestPointerLock();
+    });
+}
