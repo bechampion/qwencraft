@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QwenCraft - Web Minecraft Clone</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div id="game-container">
+        <canvas id="game-canvas"></canvas>
+        <div id="ui-overlay">
+            <div id="crosshair"></div>
+            <div id="inventory">
+                <div class="slot active"><img src="assets/textures/dirt.png" alt="Dirt"></div>
+                <div class="slot"><img src="assets/textures/stone.png" alt="Stone"></div>
+                <div class="slot"><img src="assets/textures/wood.png" alt="Wood"></div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="assets/js/main.js"></script>
+</body>
+</html>
